@@ -15,7 +15,7 @@ require (
 	golang.org/x/net v0.63.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
-	miniflux.app/v2 v2.3.5
+	miniflux.app/v2 v2.3.6
 )
 
 require (
@@ -28,7 +28,7 @@ require (
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/kellegous/buildname v0.2.0 // indirect
 	github.com/kellegous/tdfiglet v0.3.0 // indirect
-	github.com/mattn/go-colorable v0.1.16 // indirect
+	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
