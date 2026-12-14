@@ -214,21 +214,6 @@ func startMiniflux(
 	return s, nil
 }
 
-func getAssets(ctx context.Context, devMode *devmode.Flag) (http.Handler, error) {
-	if !devMode.IsEnabled() {
-		a, err := ui.Assets()
-		if err != nil {
-			return nil, err
-		}
-		return http.StripPrefix("/ui/", a), nil
-	}
-
-	return devmode.AssetsFromVite(
-		ctx,
-		devMode,
-		devmode.UseBun())
-}
-
 func runWeb(
 	ctx context.Context,
 	flags *serverFlags,
@@ -241,7 +226,17 @@ func runWeb(
 	}
 	defer fn.WithCare(l.Close, &err)
 
-	assets, err := getAssets(ctx, &flags.DevMode)
+	assets, err := flags.DevMode.GetAssets(
+		ctx,
+		cfg.Web.Addr,
+		devmode.WithViteOptions(devmode.UseBun()),
+	).OrElse(func() (http.Handler, error) {
+		a, err := ui.Assets()
+		if err != nil {
+			return nil, err
+		}
+		return http.StripPrefix("/ui/", a), nil
+	}).Build()
 	if err != nil {
 		return poop.Chain(err)
 	}
@@ -258,19 +253,6 @@ func runWeb(
 		mfc = mf.Client(client.WithAPIKey(key.Token))
 	} else {
 		mfc = mf.Client()
-	}
-
-	if flags.DevMode.IsEnabled() {
-		go func() {
-			ctx, done := context.WithTimeout(ctx, 10*time.Second)
-			defer done()
-
-			if err := flags.DevMode.WaitForReady(ctx); err != nil {
-				logging.L(ctx).Fatal("unable to wait for dev mode", zap.Error(err))
-			}
-
-			_ = flags.DevMode.PrintBanner(os.Stdout, cfg.Web.Addr)
-		}()
 	}
 
 	return web.Serve(ctx, l, mf, assets, headers, mfc, &reader.Config{

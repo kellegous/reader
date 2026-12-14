@@ -6,7 +6,7 @@ require (
 	al.essio.dev/pkg/shellescape v1.6.1
 	connectrpc.com/connect v1.21.1
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/kellegous/glue v0.40.1-0.20261212232900-bec93030d149
+	github.com/kellegous/glue v0.40.1-0.20261214004056-37659b3302de
 	github.com/kellegous/poop v0.10.0
 	github.com/lib/pq v1.12.3
 	github.com/spf13/cobra v1.10.2
