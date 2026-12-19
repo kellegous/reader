@@ -1,18 +1,18 @@
 module github.com/kellegous/reader
 
-go 1.27.4
+go 1.27.5
 
 require (
 	al.essio.dev/pkg/shellescape v1.6.1
 	connectrpc.com/connect v1.21.1
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/kellegous/glue v0.40.1-0.20261214004056-37659b3302de
+	github.com/kellegous/glue v0.41.0
 	github.com/kellegous/poop v0.10.0
 	github.com/lib/pq v1.12.3
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	go.uber.org/zap v1.28.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.65.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
 	miniflux.app/v2 v2.3.6
@@ -39,6 +39,6 @@ require (
 	github.com/prometheus/procfs v0.23.0 // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect
 	go.uber.org/multierr v1.10.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
