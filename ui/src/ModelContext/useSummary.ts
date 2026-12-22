@@ -3,14 +3,6 @@ import { useCallback, useState } from "react";
 import { useModel } from "./useModel";
 
 const marked = new Marked();
-// markedHighlight({
-//   emptyLangClass: "hljs",
-//   langPrefix: "hljs language-",
-//   highlight: (code, lang) => {
-//     const language = hljs.getLanguage(lang) ? lang : "plaintext";
-//     return hljs.highlight(code, { language }).value;
-//   },
-// })
 
 const renderMarkdown = (text: string) => {
   return marked.parse(text) as string;
