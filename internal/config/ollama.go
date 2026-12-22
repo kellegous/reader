@@ -2,7 +2,7 @@ package config
 
 const (
 	DefaultOllamaURL   = "http://localhost:11434"
-	DefaultOllamaModel = "gpt-5-mini"
+	DefaultOllamaModel = "gpt-6-luna"
 )
 
 type Ollama struct {
