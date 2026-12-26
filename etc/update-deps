@@ -1,14 +1,19 @@
 #!/bin/bash
 
-set -e pipefail
+set -euo pipefail
 
 make
 
-MODULE=$(go list -m)
-rm -f go.mod go.sum
-go mod init $MODULE
+go get go@latest toolchain@none
+go get -u -t ./...
+go get tool@latest
 go mod tidy
+
+go get -modfile=tools.mod go@latest toolchain@none
+go get -modfile=tools.mod tool@latest
 
 bun update
 
-make nuke ALL
+make nuke
+make all
+make validate

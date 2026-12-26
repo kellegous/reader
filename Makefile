@@ -1,7 +1,7 @@
 include tools.mk
 
-SHA = $(shell go run github.com/kellegous/glue/build/info@latest --format="{{.SHA}}")
-BUILD_NAME = $(shell go run github.com/kellegous/glue/build/info@latest --format="{{.Name}}")
+SHA = $(shell go run github.com/kellegous/glue/build/info --format="{{.SHA}}")
+BUILD_NAME = $(shell go run github.com/kellegous/glue/build/info --format="{{.Name}}")
 
 GO_MOD := $(shell go list -m)
 
@@ -17,11 +17,11 @@ FE_PROTOS := \
 
 GENERATED := $(BE_PROTOS) $(ASSETS)
 
-.PHONY: all clean develop nuke
+.PHONY: all ALL clean develop nuke test lint fmt validate
 
 .PRECIOUS: $(BE_PROTOS)
 
-ALL: bin/reader
+all ALL: bin/reader
 
 develop: bin/reader
 	bin/reader server --dev-mode=.:4041
@@ -29,11 +29,12 @@ develop: bin/reader
 test: $(GENERATED)
 	go test ./internal/...
 
-lint: bin/golangci-lint $(GENERATED)
-	bin/golangci-lint run
+lint: $(GENERATED)
+	go tool -modfile=tools.mod golangci-lint run
 
-fmt: bin/goimports $(GENERATED)
-	find . -path './node_modules' -prune -o -type f -name '*.go' -exec bin/goimports -local $(GO_MOD) -w {} +
+fmt: $(GENERATED)
+	find . -path './node_modules' -prune -o -type f -name '*.go' \
+		-exec go tool -modfile=tools.mod goimports -local $(GO_MOD) -w {} +
 
 validate: test lint fmt
 
@@ -49,11 +50,11 @@ bin/%: cmd/%/main.go $(BE_PROTOS) $(ASSETS) $(shell find internal -name '*.go')
 bin/protoc:
 	etc/download-protoc $(PROTOC_VERSION)
 
-bin/protoc-gen-go:
-	GOBIN="$(CURDIR)/bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@$(PROTOC_GEN_GO_VERSION)
+bin/protoc-gen-go: go.mod go.sum
+	go build -o $@ google.golang.org/protobuf/cmd/protoc-gen-go
 
-bin/protoc-gen-connect-go:
-	GOBIN="$(CURDIR)/bin" go install connectrpc.com/connect/cmd/protoc-gen-connect-go@$(PROTOC_GEN_CONNECT_GO_VERSION)
+bin/protoc-gen-connect-go: go.mod go.sum
+	go build -o $@ connectrpc.com/connect/cmd/protoc-gen-connect-go
 
 %.pb.go: %.proto bin/protoc-gen-go bin/protoc
 	bin/protoc --proto_path=. \
@@ -84,10 +85,3 @@ node_modules/.build:
 
 internal/ui/assets/index.html: node_modules/.build $(FE_PROTOS) $(shell find ui -type f)
 	SHA="$(SHA)" BUILD_NAME="$(BUILD_NAME)" bun run build
-
-
-bin/golangci-lint:
-	GOBIN="$(CURDIR)/bin" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
-
-bin/goimports:
-	GOBIN="$(CURDIR)/bin" go install golang.org/x/tools/cmd/goimports@$(GOIMPORTS_VERSION)
