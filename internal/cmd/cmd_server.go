@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -13,11 +14,11 @@ import (
 	"github.com/kellegous/glue/build"
 	"github.com/kellegous/glue/devmode"
 	"github.com/kellegous/glue/fn"
-	"github.com/kellegous/glue/logging"
+	slogging "github.com/kellegous/glue/logging/slog"
+	"github.com/kellegous/glue/logging/slog/yarder"
 	"github.com/kellegous/poop"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
-	"go.uber.org/zap"
 	"miniflux.app/v2/client"
 
 	"github.com/kellegous/reader"
@@ -38,7 +39,7 @@ type serverFlags struct {
 	ConfigFile string
 	Debug      bool
 	DevMode    devmode.Flag
-	Logging    loggingFlags
+	Logging    *slogging.Sinks
 }
 
 func (f *serverFlags) Register(fs *pflag.FlagSet) {
@@ -56,26 +57,12 @@ func (f *serverFlags) Register(fs *pflag.FlagSet) {
 		&f.DevMode,
 		"dev-mode",
 		"Enable dev mode (HMR loading in ui)")
-	fs.Var(
-		&f.Logging.Level,
-		"logging.level",
-		"logging: the level to log at")
-	fs.Var(
-		&f.Logging.Outputs,
-		"logging.output",
-		"add the following output to the logging pipeline")
-}
-
-type loggingFlags struct {
-	Level   logging.LevelFlag
-	Outputs logging.OutputPathsFlag
+	fs.Var(f.Logging, "log.to", "logging: add a logging sink.")
 }
 
 func serverCmd() *cobra.Command {
 	flags := serverFlags{
-		Logging: loggingFlags{
-			Outputs: logging.NewOutputPathsFlag("stderr"),
-		},
+		Logging: slogging.NewSinks(),
 	}
 
 	cmd := &cobra.Command{
@@ -94,11 +81,16 @@ func serverCmd() *cobra.Command {
 }
 
 func runServer(cmd *cobra.Command, flags *serverFlags) (err error) {
-	lg := logging.MustSetup(
-		logging.WithLevel(flags.Logging.Level.Level()),
-		logging.WithOutputPaths(flags.Logging.Outputs.Paths()...),
-	)
-	defer fn.WithAbandon(lg.Sync)
+	sr := slogging.NewSinkRegistry()
+	if err := yarder.Register(sr, yarder.WithApp("reader")); err != nil {
+		return poop.Chain(err)
+	}
+
+	lg, syncLogs, err := slogging.Setup(flags.Logging.Get(), slogging.WithSinkRegistry(sr))
+	if err != nil {
+		return poop.Chain(err)
+	}
+	defer fn.WithAbandon(syncLogs)
 
 	var cfg config.Info
 	if err := cfg.ReadFile(flags.ConfigFile); err != nil {
@@ -107,6 +99,7 @@ func runServer(cmd *cobra.Command, flags *serverFlags) (err error) {
 
 	ctx, done := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 	defer done()
+	ctx = slogging.With(ctx, lg)
 
 	pg, err := ensurePostgresReady(ctx, &cfg.Postgres)
 	if err != nil {
@@ -128,12 +121,12 @@ func runServer(cmd *cobra.Command, flags *serverFlags) (err error) {
 
 	{
 		bs := build.ReadSummary()
-		lg.Info("reader started",
-			zap.String("sha", bs.SHA),
-			zap.String("name", bs.Name),
-			zap.Int("postgres.pid", pg.GetPid()),
-			zap.String("postgress.data-dir", cfg.Postgres.DataDir),
-			zap.Int("miniflux.pid", mf.GetPid()))
+		lg.InfoContext(ctx, "reader started",
+			slog.String("sha", bs.SHA),
+			slog.String("name", bs.Name),
+			slog.Int("postgres.pid", pg.GetPid()),
+			slog.String("postgress.data-dir", cfg.Postgres.DataDir),
+			slog.Int("miniflux.pid", mf.GetPid()))
 	}
 
 	ch := make(chan error, 1)

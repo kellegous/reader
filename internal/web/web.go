@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -14,8 +15,8 @@ import (
 
 	"connectrpc.com/connect"
 	"github.com/kellegous/glue/fn"
+	slogging "github.com/kellegous/glue/logging/slog"
 	"github.com/kellegous/glue/metrics"
-	"go.uber.org/zap"
 	"miniflux.app/v2/client"
 
 	"github.com/kellegous/reader"
@@ -66,7 +67,13 @@ func Serve(
 	m.Handle("/ui/", assets)
 	m.Handle("/ui/icon/", http.StripPrefix("/ui/icon", newFeedIconProxy(api)))
 
-	return http.Serve(l, metrics.ForHTTP(m))
+	server := &http.Server{
+		Handler: metrics.ForHTTP(m),
+		BaseContext: func(net.Listener) context.Context {
+			return ctx
+		},
+	}
+	return server.Serve(l)
 }
 
 func newFeedIconProxy(c *client.Client) http.Handler {
@@ -78,11 +85,12 @@ func newFeedIconProxy(c *client.Client) http.Handler {
 			return
 		}
 
-		icon, err := c.FeedIconContext(r.Context(), feedID)
+		ctx := r.Context()
+		icon, err := c.FeedIconContext(ctx, feedID)
 		if errors.Is(err, client.ErrNotFound) {
 			w.Header().Set("Content-Type", "image/png")
 			if _, err := w.Write(emptyIcon); err != nil {
-				zap.L().Error("failed to write empty icon", zap.Error(err))
+				slogging.Get(ctx).ErrorContext(ctx, "failed to write empty icon", slog.Any("error", err))
 				return
 			}
 			return
@@ -102,7 +110,7 @@ func newFeedIconProxy(c *client.Client) http.Handler {
 
 		w.Header().Set("Content-Type", uri.MediaType)
 		if _, err := w.Write(uri.Data); err != nil {
-			zap.L().Error("failed to write icon", zap.Error(err))
+			slogging.Get(ctx).ErrorContext(ctx, "failed to write icon", slog.Any("error", err))
 			return
 		}
 	})

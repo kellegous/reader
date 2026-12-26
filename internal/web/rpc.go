@@ -5,12 +5,12 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"connectrpc.com/connect"
-	"github.com/kellegous/glue/logging"
+	slogging "github.com/kellegous/glue/logging/slog"
 	"github.com/kellegous/poop"
-	"go.uber.org/zap"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"miniflux.app/v2/client"
@@ -34,7 +34,7 @@ func idFrom(err error) string {
 }
 
 func newBackendError(ctx context.Context, err error) error {
-	logging.L(ctx).Error("backend error", zap.Error(err))
+	slogging.Get(ctx).ErrorContext(ctx, "backend error", slog.Any("error", err))
 	return connect.NewError(connect.CodeInternal, fmt.Errorf("backend error: %s", idFrom(err)))
 }
 
