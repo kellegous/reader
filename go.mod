@@ -6,7 +6,7 @@ require (
 	al.essio.dev/pkg/shellescape v1.6.1
 	connectrpc.com/connect v1.21.1
 	github.com/jackc/pgx/v5 v5.14.1
-	github.com/kellegous/glue v0.44.0
+	github.com/kellegous/glue v0.45.0
 	github.com/kellegous/poop v0.11.0
 	github.com/lib/pq v1.12.3
 	github.com/spf13/cobra v1.10.2
@@ -44,5 +44,6 @@ require (
 
 tool (
 	connectrpc.com/connect/cmd/protoc-gen-connect-go
+	github.com/kellegous/glue/tools/build-info
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
