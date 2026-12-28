@@ -48,7 +48,7 @@ bin/%: cmd/%/main.go $(BE_PROTOS) $(ASSETS) $(shell find internal -name '*.go')
 	go build -o $@ ./cmd/$*
 
 bin/protoc:
-	etc/download-protoc $(PROTOC_VERSION)
+	go tool download-protoc -version $(PROTOC_VERSION)
 
 bin/protoc-gen-go: go.mod go.sum
 	go build -o $@ google.golang.org/protobuf/cmd/protoc-gen-go
