@@ -31,8 +31,8 @@ github.com/jackc/puddle/v2 v2.2.4 h1:N6Mz6EGB9DL0bz3OEfxJ7eoOpjRHnnjpOh+G8kbLoG8
 github.com/jackc/puddle/v2 v2.2.4/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/kellegous/buildname v0.2.0 h1:vQO62l+qusi3YZOsRbaLrGY7cfV9DQCFOqf1XqnlnyM=
 github.com/kellegous/buildname v0.2.0/go.mod h1:jJQW87nd//T+AcadeUOzD3YWEtU1z0dOkkdatYtnQZA=
-github.com/kellegous/glue v0.45.0 h1://5ikhIrDnb5gX/DfWCsZb1d5qIvpKYhoT98zcAv8GA=
-github.com/kellegous/glue v0.45.0/go.mod h1:SiRk0JBnSAaFiewLwPiSGf7HgyXBOZgirDF0YF38O8M=
+github.com/kellegous/glue v0.46.0 h1:6NSQOA+pofyde2ygVDoCuxpwDk8TxnyqkOo+5DjpFmY=
+github.com/kellegous/glue v0.46.0/go.mod h1:SiRk0JBnSAaFiewLwPiSGf7HgyXBOZgirDF0YF38O8M=
 github.com/kellegous/poop v0.11.0 h1:9H8l55l5yW9nbgoWxwCa5i886Cc7bZr2qIAvB4cUmtU=
 github.com/kellegous/poop v0.11.0/go.mod h1:MCuv2rf9Jlp7ks50DRzJh9eBSUsGkR6+LwdVL/8AA+A=
 github.com/kellegous/tdfiglet v0.5.0 h1:P7RRQrs5HRG8GlMe9C7haEhn0M5U0bEqpIOhNNEiUkI=
