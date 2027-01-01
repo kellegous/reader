@@ -1,4 +1,4 @@
-FROM kellegous/build:ff68fe5a AS build
+FROM kellegous/build:0b197271 AS build
 
 COPY . /src
 
