@@ -35,18 +35,8 @@ case "$ARCH" in
 	;;
 esac
 
-apt update
-
-apt install -y curl gnupg
-
-curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg
-
-echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] http://apt.postgresql.org/pub/repos/apt/ bookworm-pgdg main" | tee /etc/apt/sources.list.d/postgresql.list
-
-apt update
-
-apt install -y postgresql-14 sudo ca-certificates
-
-apt clean
+apt-get update
+apt-get install -y postgresql-17 curl ca-certificates
+apt-get clean
 
 install_miniflux ${MINIFLUX_VERSION} ${ARCH}

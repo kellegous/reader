@@ -4,7 +4,7 @@ COPY . /src
 
 RUN cd /src && make clean ALL
 
-FROM debian:bookworm
+FROM lsiobase/debian:trixie
 
 COPY etc/setup.sh /setup.sh
 
