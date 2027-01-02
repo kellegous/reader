@@ -30,7 +30,7 @@ test: $(GENERATED)
 	go test ./internal/...
 
 lint: $(GENERATED)
-	go tool -modfile=tools.mod golangci-lint run
+	go tool -modfile=tools.mod golangci-lint run ./cmd/... ./internal/...
 
 fmt: $(GENERATED)
 	find . -path './node_modules' -prune -o -type f -name '*.go' \

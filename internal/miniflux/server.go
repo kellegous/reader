@@ -75,7 +75,7 @@ func (s *Server) provisionAuthProxyUser(
 
 	req.Header.Set(s.opts.authProxy.header, user)
 
-	res, err := client.Do(req)
+	res, err := client.Do(req) //nolint:bodyclose // fn.WithCare closes the response body.
 	if err != nil {
 		return poop.Chain(err)
 	}
@@ -185,7 +185,7 @@ func (s *Server) WaitForReady(
 			return poop.Chain(err)
 		}
 
-		res, err := http.DefaultClient.Do(req)
+		res, err := http.DefaultClient.Do(req) //nolint:bodyclose // fn.WithCare closes the response body.
 		if err != nil {
 			return poop.Chain(err)
 		}

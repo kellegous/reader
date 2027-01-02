@@ -155,7 +155,7 @@ func newSessionRefresher(beURL *url.URL, headers map[string]string) http.Handler
 			},
 		}
 
-		res, err := client.Do(req)
+		res, err := client.Do(req) //nolint:bodyclose // fn.WithAbandon closes the response body.
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
